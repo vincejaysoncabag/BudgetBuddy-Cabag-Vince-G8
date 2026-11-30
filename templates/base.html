@@ -20,8 +20,8 @@ h1{margin:0 0 .25rem;font-size:1.6rem}h2{font-size:1.15rem;margin:1.5rem 0 .5rem
 .sub{color:var(--muted);margin:0 0 1.25rem}
 .field{margin-bottom:1rem}
 label{display:block;font-weight:600;margin-bottom:.25rem}
-input{width:100%;padding:.6rem .7rem;border:1px solid #9fb0ad;border-radius:6px;font:inherit}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+input,select,textarea{width:100%;padding:.6rem .7rem;border:1px solid #9fb0ad;border-radius:6px;font:inherit;background:#fff}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
 small{display:block;color:var(--muted);margin-top:.25rem}
 small ul{margin:.25rem 0 0 1.1rem;padding:0}
 .err{color:var(--bad);margin:.25rem 0 0;font-size:.92rem}
@@ -44,7 +44,13 @@ th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
 <nav class="nav">
   <a class="brand" href="{% url 'dashboard' %}">BudgetBuddy</a>
   {% if user.is_authenticated %}
-    <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+    {% if user.role == 'ADMIN' %}
+      <a href="{% url 'admin_expense_list' %}">All expenses</a>
+    {% else %}
+      <a href="{% url 'expense_list' %}">Expenses</a>
+      <a href="{% url 'category_list' %}">Categories</a>
+    {% endif %}
     <a href="{% url 'profile' %}">Profile</a>
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
   {% else %}

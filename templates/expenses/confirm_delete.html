@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ kind }} · BudgetBuddy{% endblock %}
+{% block content %}
+<div class="card auth">
+  <h1>Delete {{ kind }}?</h1>
+  <p class="sub">"{{ obj }}" will be permanently removed.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn" type="submit" style="background:var(--bad)">Yes, delete</button>
+    <a href="{% if kind == 'expense' %}{% url 'expense_list' %}{% else %}{% url 'category_list' %}{% endif %}" style="margin-left:1rem">Cancel</a>
+  </form>
+</div>
+{% endblock %}

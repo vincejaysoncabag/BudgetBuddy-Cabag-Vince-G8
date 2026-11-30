@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · BudgetBuddy{% endblock %}
+{% block content %}
+<div class="card auth">
+  <h1>{{ heading }}</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "accounts/_form.html" %}
+    <button class="btn" type="submit">Save</button>
+  </form>
+  <p><a href="{% url 'expense_list' %}">Cancel</a></p>
+</div>
+{% endblock %}

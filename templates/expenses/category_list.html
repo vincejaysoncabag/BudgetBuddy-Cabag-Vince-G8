@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Categories · BudgetBuddy{% endblock %}
+{% block content %}
+<h1>My categories</h1>
+<p class="sub">Default categories are fixed. Add your own for anything else.</p>
+<p><a class="btn" href="{% url 'category_create' %}">Add category</a> <a href="{% url 'expense_list' %}" style="margin-left:1rem">Back to expenses</a></p>
+<div class="card">
+  <table>
+    <tr><th>Name</th><th>Type</th><th>Expenses</th><th>Actions</th></tr>
+    {% for c in categories %}
+    <tr><td>{{ c.name }}</td><td>{% if c.is_default %}Default{% else %}Custom{% endif %}</td><td>{{ c.expenses.count }}</td>
+      <td>{% if c.is_default %}<span class="muted">Locked</span>{% else %}<a href="{% url 'category_edit' c.pk %}">Rename</a> · <a href="{% url 'category_delete' c.pk %}">Delete</a>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
