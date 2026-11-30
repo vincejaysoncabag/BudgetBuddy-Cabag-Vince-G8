@@ -4,10 +4,20 @@
 <h1>Hi, {{ user.first_name }}</h1>
 <p class="sub">Your BudgetBuddy dashboard.</p>
 <div class="grid">
-  <div class="card stat"><span class="muted">Total expenses</span><b>—</b></div>
-  <div class="card stat"><span class="muted">Budget</span><b>—</b></div>
-  <div class="card stat"><span class="muted">Remaining</span><b>—</b></div>
+  <div class="card stat"><span class="muted">Total expenses</span><b>₱{{ total|floatformat:2 }}</b></div>
+  <div class="card stat"><span class="muted">This month</span><b>₱{{ month_total|floatformat:2 }}</b></div>
+  <div class="card stat"><span class="muted">Records</span><b>{{ count }}</b></div>
 </div>
 <h2>Recent transactions</h2>
-<div class="card"><p class="muted">Expense tracking and budgets arrive in the next phase. For now you can <a href="{% url 'profile' %}">update your profile</a>.</p></div>
+<div class="card" style="overflow-x:auto">
+  {% if recent %}
+  <table>
+    <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr>
+    {% for e in recent %}
+    <tr><td>{{ e.expense_date|date:"M d, Y" }}</td><td>{{ e.description }}</td><td>{{ e.category.name }}</td><td>₱{{ e.amount|floatformat:2 }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No expenses yet.</p>{% endif %}
+  <p><a class="btn" href="{% url 'expense_create' %}">Add expense</a> <a href="{% url 'expense_list' %}" style="margin-left:1rem">View all</a></p>
+</div>
 {% endblock %}

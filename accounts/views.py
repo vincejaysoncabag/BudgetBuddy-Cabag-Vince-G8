@@ -2,8 +2,12 @@ from django.contrib import messages
 from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db.models import Sum
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from expenses.models import Expense
 
 from .decorators import role_required
 from .forms import ChangePasswordForm, EmailLoginForm, ProfileForm, RegisterForm
@@ -50,13 +54,27 @@ def dashboard_redirect(request):
 
 @role_required(User.Role.USER)
 def user_dashboard(request):
-    return render(request, "accounts/user_dashboard.html")
+    mine = Expense.objects.filter(user=request.user)
+    today = timezone.localdate()
+    context = {
+        "total": mine.aggregate(t=Sum("amount"))["t"] or 0,
+        "month_total": mine.filter(expense_date__year=today.year, expense_date__month=today.month)
+                           .aggregate(t=Sum("amount"))["t"] or 0,
+        "count": mine.count(),
+        "recent": mine.select_related("category")[:5],
+    }
+    return render(request, "accounts/user_dashboard.html", context)
 
 
 @role_required(User.Role.ADMIN)
 def admin_dashboard(request):
     users = User.objects.filter(role=User.Role.USER).order_by("-date_joined")
-    context = {"total_users": users.count(), "recent_users": users[:10]}
+    context = {
+        "total_users": users.count(),
+        "recent_users": users[:10],
+        "expense_count": Expense.objects.count(),
+        "expense_total": Expense.objects.aggregate(t=Sum("amount"))["t"] or 0,
+    }
     return render(request, "accounts/admin_dashboard.html", context)
 
 

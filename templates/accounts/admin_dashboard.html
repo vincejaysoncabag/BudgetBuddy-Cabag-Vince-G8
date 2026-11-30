@@ -5,6 +5,8 @@
 <p class="sub">Signed in as {{ user.email }}.</p>
 <div class="grid">
   <div class="card stat"><span class="muted">Registered users</span><b>{{ total_users }}</b></div>
+  <div class="card stat"><span class="muted">Expense records</span><b>{{ expense_count }}</b></div>
+  <div class="card stat"><span class="muted">Total recorded</span><b>₱{{ expense_total|floatformat:2 }}</b></div>
 </div>
 <h2>Newest users</h2>
 <div class="card">
@@ -16,6 +18,6 @@
     {% endfor %}
   </table>
   {% else %}<p class="muted">No registered users yet.</p>{% endif %}
-  <p><a href="{% url 'admin:index' %}">Open Django admin</a></p>
+  <p><a href="{% url 'admin_expense_list' %}">View all expenses</a> · <a href="{% url 'admin:index' %}">Open Django admin</a></p>
 </div>
 {% endblock %}
