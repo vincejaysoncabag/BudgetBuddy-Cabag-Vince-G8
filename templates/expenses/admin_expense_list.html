@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}All expenses · BudgetBuddy{% endblock %}
+{% block content %}
+<h1>All expenses</h1>
+<p class="sub">Read-only overview of every user's expenses. Total: <b>₱{{ total|floatformat:2 }}</b></p>
+<div class="card" style="overflow-x:auto">
+  {% if page %}
+  <table>
+    <tr><th>Date</th><th>User</th><th>Category</th><th>Description</th><th>Amount</th></tr>
+    {% for e in page %}
+    <tr><td>{{ e.expense_date|date:"M d, Y" }}</td><td>{{ e.user.email }}</td><td>{{ e.category.name }}</td><td>{{ e.description }}</td><td>₱{{ e.amount|floatformat:2 }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if page.has_other_pages %}
+  <p>
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if selected %}&category={{ selected }}{% endif %}">&laquo; Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if selected %}&category={{ selected }}{% endif %}">Next &raquo;</a>{% endif %}
+  </p>
+  {% endif %}
+  {% else %}<p class="muted">No expenses recorded yet.</p>{% endif %}
+  <p><a href="{% url 'admin_dashboard' %}">Back to admin dashboard</a></p>
+</div>
+{% endblock %}
