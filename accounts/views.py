@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -20,7 +21,8 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     if request.method == "POST":
         if form.is_valid():
-            form.save()
+            with transaction.atomic():  # user row and its default categories are saved together or not at all
+                form.save()
             messages.success(request, "Account created. Log in to get started.")
             return redirect("login")
         messages.error(request, "Please fix the errors below.")
