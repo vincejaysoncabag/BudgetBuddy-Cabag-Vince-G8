@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Sum
+from django.db.models import Count, Sum
+from django.db.models.deletion import RestrictedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -10,6 +11,7 @@ from accounts.models import User
 from .forms import CategoryForm, ExpenseForm
 from .models import Category, Expense, ensure_default_categories
 
+# Role and login are checked here, in the view itself (not only by hiding links in templates).
 user_only = role_required(User.Role.USER)
 admin_only = role_required(User.Role.ADMIN)
 
@@ -21,10 +23,13 @@ def expense_list(request):
     ensure_default_categories(request.user)
     expenses = Expense.objects.filter(user=request.user).select_related("category")
     selected = request.GET.get("category", "")
-    if selected.isdigit():
+    # Only short, numeric values are used as a filter; anything else is ignored.
+    if selected.isdigit() and len(selected) <= 9:
         expenses = expenses.filter(category_id=int(selected))
+    else:
+        selected = ""
     total = expenses.aggregate(t=Sum("amount"))["t"] or 0
-    page = Paginator(expenses, 10).get_page(request.GET.get("page"))  # BR-19
+    page = Paginator(expenses, 10).get_page(request.GET.get("page"))  # BR-19; bad page numbers are handled
     return render(request, "expenses/expense_list.html", {
         "page": page, "categories": Category.objects.filter(user=request.user),
         "selected": selected, "total": total,
@@ -41,7 +46,7 @@ def expense_create(request):
             expense.user = request.user
             expense.save()
             messages.success(request, "Expense added.")
-            return redirect("expense_list")
+            return redirect("expense_list")  # redirect after POST prevents duplicate submission on refresh
         messages.error(request, "Expense not saved. Please fix the errors below.")
     return render(request, "expenses/expense_form.html", {"form": form, "heading": "Add expense"})
 
@@ -62,7 +67,7 @@ def expense_edit(request, pk):
 @user_only
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
-    if request.method == "POST":  # BR-17: confirmation page, then permanent delete
+    if request.method == "POST":  # BR-17: confirmation page, then permanent delete (POST only)
         expense.delete()
         messages.success(request, "Expense deleted.")
         return redirect("expense_list")
@@ -74,8 +79,8 @@ def expense_delete(request, pk):
 @user_only
 def category_list(request):
     ensure_default_categories(request.user)
-    return render(request, "expenses/category_list.html",
-                  {"categories": Category.objects.filter(user=request.user)})
+    categories = Category.objects.filter(user=request.user).annotate(expense_count=Count("expenses"))
+    return render(request, "expenses/category_list.html", {"categories": categories})
 
 
 @user_only
@@ -116,11 +121,12 @@ def category_delete(request, pk):
         messages.error(request, "Default categories cannot be deleted.")
         return redirect("category_list")
     if request.method == "POST":
-        if category.expenses.exists():  # BR-11
+        try:
+            category.delete()  # on_delete=RESTRICT blocks this while expenses use the category (BR-11)
+        except RestrictedError:
             messages.error(request, "This category still has expenses. Move or delete them first.")
-            return redirect("category_list")
-        category.delete()
-        messages.success(request, "Category deleted.")
+        else:
+            messages.success(request, "Category deleted.")
         return redirect("category_list")
     return render(request, "expenses/confirm_delete.html", {"obj": category, "kind": "category"})
 
