@@ -8,7 +8,7 @@
   <table>
     <tr><th>Name</th><th>Type</th><th>Expenses</th><th>Actions</th></tr>
     {% for c in categories %}
-    <tr><td>{{ c.name }}</td><td>{% if c.is_default %}Default{% else %}Custom{% endif %}</td><td>{{ c.expenses.count }}</td>
+    <tr><td>{{ c.name }}</td><td>{% if c.is_default %}Default{% else %}Custom{% endif %}</td><td>{{ c.expense_count }}</td>
       <td>{% if c.is_default %}<span class="muted">Locked</span>{% else %}<a href="{% url 'category_edit' c.pk %}">Rename</a> · <a href="{% url 'category_delete' c.pk %}">Delete</a>{% endif %}</td></tr>
     {% endfor %}
   </table>

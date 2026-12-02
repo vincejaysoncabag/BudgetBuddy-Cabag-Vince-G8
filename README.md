@@ -35,6 +35,13 @@ python manage.py test
 ```
 Tests run on a temporary in-memory SQLite database (see `TESTING` in `config/settings.py`), so they never touch your Supabase data and finish cleanly. To run only the expense tests: `python manage.py test expenses`.
 
+## Hardening (Project Development 3)
+- Custom 404, 403 and 500 pages; DEBUG and SECRET_KEY are controlled from `.env`.
+- Every expense and category view requires login and checks the role inside the view.
+- Records are looked up with `get_object_or_404(..., user=request.user)`, so changing an ID in the URL cannot open another user's record. IDs in expense and category URLs are limited to 9 digits.
+- Delete and logout use POST only; every POST form has a CSRF token.
+- Database CHECK constraints on expense amounts; registration saves the user and default categories in one transaction.
+
 ## Roles
 - **Registered User**: created through /register/. Manages their own categories and expenses.
 - **Admin**: created with `createsuperuser` (or by an admin in /django-admin/). Sees the admin dashboard and all expenses (read-only).
