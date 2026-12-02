@@ -1,10 +1,14 @@
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+
+# True only when running "python manage.py test"
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-insecure-key")
 DEBUG = os.environ.get("DEBUG", "False") == "True"
@@ -62,6 +66,12 @@ DATABASES = {
         "OPTIONS": {"sslmode": os.environ.get("DB_SSLMODE", "prefer")},
     }
 }
+
+# ISS-01: "python manage.py test" uses a throwaway in-memory SQLite database.
+# This avoids the Supabase pooler error when Django drops its test database,
+# and keeps the tests fast. The real Supabase data is never touched by tests.
+if TESTING:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 
 AUTH_USER_MODEL = "accounts.User"
 
