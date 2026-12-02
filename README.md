@@ -29,6 +29,12 @@ python manage.py runserver
 python manage.py test              # run the test suite
 ```
 
+## Running the tests
+```bash
+python manage.py test
+```
+Tests run on a temporary in-memory SQLite database (see `TESTING` in `config/settings.py`), so they never touch your Supabase data and finish cleanly. To run only the expense tests: `python manage.py test expenses`.
+
 ## Roles
 - **Registered User**: created through /register/. Manages their own categories and expenses.
 - **Admin**: created with `createsuperuser` (or by an admin in /django-admin/). Sees the admin dashboard and all expenses (read-only).
