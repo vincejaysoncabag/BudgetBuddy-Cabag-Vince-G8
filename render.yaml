@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: budgetbuddy-cabag-vince-g8
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate && gunicorn config.wsgi:application
+    healthCheckPath: /login/
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SECURE_COOKIES
+        value: "True"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_USER
+        value: postgres.rmyihejpsrrsddivepgy
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        value: aws-1-ap-southeast-1.pooler.supabase.com
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_SSLMODE
+        value: require
