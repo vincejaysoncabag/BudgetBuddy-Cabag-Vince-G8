@@ -3,6 +3,36 @@
 Django (templates) + PostgreSQL/Supabase.
 Phase 1: Account Feature · Phase 2: Core Feature (Expense Tracking)
 
+## Deployment
+
+- Deployment link: **Pending Render deployment**
+- GitHub repository: https://github.com/vincejaysoncabag/BudgetBuddy-Cabag-Vince-G8
+- Hosting configuration: `render.yaml` (Render free web service, deployed from `main`)
+- Database: hosted Supabase PostgreSQL. Configure the Render environment variables listed below; never put the database password or production `SECRET_KEY` in the repository.
+
+### Render environment variables
+
+Render supplies its assigned hostname and public URL to the application, which adds them to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically. If you add a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`. Set the Supabase `DB_PASSWORD` in Render's environment settings. Keep `DEBUG=False`, `SECURE_COOKIES=True`, `SECURE_SSL_REDIRECT=True`, `SECURE_HSTS_SECONDS=31536000`, and `DB_SSLMODE=require`.
+
+### Deployment steps
+
+1. Merge deployment changes into `develop`, then open and merge the `develop` to `main` pull request.
+2. In Render, create a Blueprint from this public repository and use `render.yaml`. The web service is configured to deploy the `main` branch.
+3. Set `DB_PASSWORD` in the service environment. Keep all credentials private.
+4. Deploy. The build installs requirements and collects static assets; the start command applies migrations and starts Gunicorn.
+5. With the production environment variables configured on a trusted workstation, run `python manage.py createsuperuser` to create the admin test account in the hosted database. Create a registered-user test account through `/register/`, then add representative categories and expenses through the web app.
+6. Record the actual deployment URL and the two provisioned test emails and test passwords in the submission copy of this README. Use test-only passwords and provide this file to the instructor as required.
+7. Open the public HTTPS URL in a private browser window. Check login for both roles, the expense workflow, static assets and an invalid URL (custom 404).
+
+### Test accounts
+
+The hosted database has not yet been provisioned. Add one working account per role here after deployment; use test-only passwords, never personal account passwords.
+
+| Role | Test email | Test password |
+| --- | --- | --- |
+| Admin | To be created on the hosted database | To be set for this test account |
+| Registered User | To be registered on the hosted database | To be set for this test account |
+
 ## Core feature: Expense Management (SDD F-02, F-03, F-04)
 Registered users record where their money goes.
 - **Categories (F-02):** every account gets the five default categories (Food, Transportation, School, Entertainment, Other), which are locked. Users add, rename, and delete their own (1-30 chars, unique per user, case-insensitive). A category with expenses cannot be deleted.
